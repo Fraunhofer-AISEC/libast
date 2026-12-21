@@ -583,6 +583,18 @@ func GetArrayTypeElt(ptr unsafe.Pointer) unsafe.Pointer {
 	return save(typ.Elt)
 }
 
+// GetArrayTypeLen returns the length expression of a fixed-size array type (e.g. the `32` in
+// `[32]byte`), or nil for a slice type (`[]byte`) or an incomplete array (`[...]byte`'s `Len` is
+// non-nil -- an *ast.Ellipsis -- so only a genuine slice returns nil here). save already turns a
+// nil ast.Expr into a nil pointer, so the caller can tell a slice/no-length-expression type apart
+// from a fixed-size one without a separate "has length" flag.
+//
+//export GetArrayTypeLen
+func GetArrayTypeLen(ptr unsafe.Pointer) unsafe.Pointer {
+	typ := restore[*ast.ArrayType](ptr)
+	return save(typ.Len)
+}
+
 //export GetChanTypeValue
 func GetChanTypeValue(ptr unsafe.Pointer) unsafe.Pointer {
 	typ := restore[*ast.ChanType](ptr)
